@@ -87,6 +87,20 @@ strip = true
 # release.yaml adds the binaries and publishes it
 git_release_draft = true
 
+[workspace.metadata.k-releaser.changelog]
+# The defaults of k-releaser, but without merge commits: they repeat the commits
+# they merge. Squashed and rebased pull requests have none.
+commit_parsers = [
+    { message = "^Merge (pull request #|(remote-tracking )?branch ')", skip = true },
+    { message = "^feat", group = "added" },
+    { message = "^changed", group = "changed" },
+    { message = "^deprecated", group = "deprecated" },
+    { message = "^removed", group = "removed" },
+    { message = "^fix", group = "fixed" },
+    { message = "^security", group = "security" },
+    { message = ".*", group = "other" },
+]
+
 [workspace.lints.rust]
 unsafe_code = "forbid"
 unused_qualifications = "warn"
