@@ -1,5 +1,7 @@
 # Checks every pull request and every push to main. The release workflow calls
 # it for a tag and publishes the binaries that the job `image` built and ran.
+# Merges by dependabot-auto-merge.yaml start no run of main, as GitHub ignores
+# events of its own token, so main is also checked every week.
 #
 # All tools come from the flake's dev shells, so a job runs the same recipes
 # as a developer (`just --list`).
@@ -9,6 +11,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    - cron: "17 4 * * 3"
   workflow_call:
 
 permissions:
@@ -27,7 +31,7 @@ env:
 jobs:
   format:
     name: Format
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -38,7 +42,7 @@ jobs:
 
   lint:
     name: Lint
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -53,7 +57,7 @@ jobs:
 
   ui:
     name: UI
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -65,7 +69,7 @@ jobs:
 
   test:
     name: Rust tests
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 60
     env:
       # .config/nextest.toml: every failing test, not only the first
@@ -85,7 +89,7 @@ jobs:
   # booted in a container next to a server. Nix builds both packages here.
   nix:
     name: Nix packages and modules
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -98,7 +102,7 @@ jobs:
   # The static binaries for both platforms and the image, as a release has them
   image:
     name: Image
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -125,3 +129,20 @@ jobs:
           path: dist/server
           if-no-files-found: error
           retention-days: 7
+
+  # The one required check of a pull request, so jobs can change without a
+  # change of the repository's rules
+  passed:
+    name: CI passed
+    if: always()
+    needs: [format, lint, ui, test, nix, image]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "$RESULTS"
+          for result in $RESULTS; do
+            [ "$result" = success ] || exit 1
+          done

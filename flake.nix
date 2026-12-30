@@ -78,18 +78,17 @@
 
         version = (builtins.fromTOML (builtins.readFile ./Cargo.toml)).workspace.package.version;
 
-        # The UI is built with buildNpmPackage. After a change of
-        # ui/package-lock.json, update npmDepsHash:
-        #   nix run nixpkgs#prefetch-npm-deps -- ui/package-lock.json
+        # The UI is built with buildNpmPackage. The npm packages come from the
+        # URLs and hashes of ui/package-lock.json, so an update needs no change here.
         uiAssets = pkgs.buildNpmPackage {
           pname = "speichr-ui";
-          # Not the workspace version: it is part of the name of `npmDeps`, so
-          # every release would fetch the npm packages and build the UI again.
+          # Not the workspace version: every release would build the UI again
           version = "0.0.0";
           inherit nodejs;
           src = ./ui;
 
-          npmDepsHash = "sha256-vJBz08kZBt1JQbbhtx6IUTtRSdFX5TvP1MCPmKYRJ64=";
+          npmDeps = pkgs.importNpmLock { npmRoot = ./ui; };
+          npmConfigHook = pkgs.importNpmLock.npmConfigHook;
 
           installPhase = ''
             cp -r dist $out
