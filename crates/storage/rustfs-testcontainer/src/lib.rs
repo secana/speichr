@@ -1,14 +1,14 @@
 use std::borrow::Cow;
 
 use testcontainers::core::wait::HttpWaitStrategy;
-use testcontainers::core::{ContainerPort, WaitFor};
+use testcontainers::core::{ContainerPort, ImageSelection, WaitFor};
 use testcontainers::runners::AsyncRunner;
 use testcontainers::{ContainerAsync, Image, TestcontainersError};
 
 const NAME: &str = "rustfs/rustfs";
 // Pinned by tag and by digest: the tag alone could be moved.
-const TAG: &str =
-    "1.0.0-alpha.85-glibc@sha256:98fd93657797715ed1332352241e6294f4ce03d7a941fe02b66669e34858cc2a";
+const TAG: &str = "1.0.0-alpha.85-glibc";
+const DIGEST: &str = "sha256:98fd93657797715ed1332352241e6294f4ce03d7a941fe02b66669e34858cc2a";
 const PORT: ContainerPort = ContainerPort::Tcp(9000);
 
 const ACCESS_KEY: &str = "rustfsadmin";
@@ -24,8 +24,11 @@ impl Image for RustFs {
         NAME
     }
 
-    fn tag(&self) -> &str {
-        TAG
+    fn image_selection(&self) -> ImageSelection {
+        ImageSelection::TagAndDigest {
+            tag: TAG.to_owned(),
+            digest: DIGEST.to_owned(),
+        }
     }
 
     fn ready_conditions(&self) -> Vec<WaitFor> {
