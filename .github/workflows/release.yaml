@@ -107,7 +107,8 @@ jobs:
           sha256sum "${files[@]}" > SHA256SUMS
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft --verify-tag --generate-notes \
             "${files[@]}" SHA256SUMS
-      # Dependabot does not see the digest of the SBOM scanner, update it by hand
+      # Without `--sbom`: BuildKit would also list the crates that are not built.
+      # The SBOM of the image is attested below.
       - name: Image
         id: image
         run: |
@@ -115,7 +116,6 @@ jobs:
           docker buildx build --push \
             --platform linux/amd64,linux/arm64 \
             --provenance mode=max \
-            --sbom generator=docker/buildkit-syft-scanner:stable-1@sha256:a190379321cf51fba8c284a1834555b55e7bf58d577d574db23370461defc430 \
             --metadata-file image.json \
             --build-context ca="$ca" \
             --build-context binaries=dist/server \
@@ -132,8 +132,7 @@ jobs:
           subject-name: ${{ env.IMAGE }}
           subject-digest: ${{ steps.image.outputs.digest }}
           push-to-registry: true
-      # One SBOM stands for both platforms: they have the same packages, except
-      # that a few crates are only in the amd64 binary
+      # One SBOM stands for both platforms: they have the same packages
       - name: Attest the SBOM of the image
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:

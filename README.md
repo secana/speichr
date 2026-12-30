@@ -283,9 +283,8 @@ response types of all routes are in [`crates/api`](crates/api).
 ## Verify a release
 
 The image and the binaries of every release after 1.0.0 have signed build attestations. Each binary has
-an SBOM (CycloneDX) beside it in the release, with the npm packages in the UI and the crates that
-`cargo auditable` records, among them some that are not compiled in. Check with the
-[GitHub CLI](https://cli.github.com) that they were built by this repository:
+an SBOM (CycloneDX) beside it in the release, with the crates and the npm packages that are in it. Check
+with the [GitHub CLI](https://cli.github.com) that they were built by this repository:
 
 ```sh
 gh attestation verify oci://ghcr.io/secana/speichr:<version> --repo secana/speichr
