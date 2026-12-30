@@ -4405,7 +4405,7 @@ dependencies = [
 
 [[package]]
 name = "speichr"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "async-compression",
  "axum",
@@ -4445,7 +4445,7 @@ dependencies = [
 
 [[package]]
 name = "speichr-agent"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "bytes",
  "chrono",
@@ -4474,7 +4474,7 @@ dependencies = [
 
 [[package]]
 name = "speichr-api"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "chrono",
  "serde",
@@ -4484,7 +4484,7 @@ dependencies = [
 
 [[package]]
 name = "speichr-db"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "chrono",
  "sea-orm",
@@ -4503,7 +4503,7 @@ dependencies = [
 
 [[package]]
 name = "speichr-db-testcontainer"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "quote",
  "syn 3.0.10",
@@ -4511,7 +4511,7 @@ dependencies = [
 
 [[package]]
 name = "speichr-embedded-resources"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "axum",
  "http-body-util",
@@ -4522,21 +4522,21 @@ dependencies = [
 
 [[package]]
 name = "speichr-entity"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "sea-orm",
 ]
 
 [[package]]
 name = "speichr-migration"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "sea-orm-migration",
 ]
 
 [[package]]
 name = "speichr-protocol"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "base64 0.23.1",
  "ed25519-dalek",
@@ -4548,14 +4548,14 @@ dependencies = [
 
 [[package]]
 name = "speichr-rustfs-testcontainer"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "testcontainers",
 ]
 
 [[package]]
 name = "speichr-settings"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "clap",
  "provcfg",
@@ -4567,7 +4567,7 @@ dependencies = [
 
 [[package]]
 name = "speichr-storage"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "async-trait",
  "bytes",
@@ -4584,7 +4584,7 @@ dependencies = [
 
 [[package]]
 name = "speichr-test-db"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "speichr-db",
  "speichr-settings",
