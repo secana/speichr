@@ -1,0 +1,148 @@
+# Checks every pull request and every push to main. The release workflow calls
+# it for a tag and publishes the binaries that the job `image` built and ran.
+# Merges by dependabot-auto-merge.yaml start no run of main, as GitHub ignores
+# events of its own token, so main is also checked every week.
+#
+# All tools come from the flake's dev shells, so a job runs the same recipes
+# as a developer (`just --list`).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 4 * * 3"
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_TERM_COLOR: always
+  # Line tables keep backtraces readable, but compile and link faster and
+  # keep the build cache small
+  CARGO_PROFILE_DEV_DEBUG: line-tables-only
+
+jobs:
+  format:
+    name: Format
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+      - run: nix develop --command just fmt-check
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-26.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          cmd-format: nix develop --command {0}
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - run: nix develop --command just clippy
+
+  ui:
+    name: UI
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+      - run: nix develop --command just lint-ui
+      - run: nix develop --command just test-ui
+
+  test:
+    name: Rust tests
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    env:
+      # .config/nextest.toml: every failing test, not only the first
+      NEXTEST_PROFILE: ci
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          cmd-format: nix develop --command {0}
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - run: nix develop --command just test
+
+  # The modules of the agent: evaluated for every system, and the NixOS one
+  # booted in a container next to a server. Nix builds both packages here.
+  nix:
+    name: Nix packages and modules
+    runs-on: ubuntu-26.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+      - run: nix flake check --no-build --all-systems
+      - run: nix develop --command just nixos-module-test
+
+  # The static binaries for both platforms and the image, as a release has them
+  image:
+    name: Image
+    runs-on: ubuntu-26.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          cmd-format: nix develop .#linux --command {0}
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - run: nix develop --command just image
+      - name: The image starts and answers
+        run: |
+          docker run --detach --name speichr --publish 127.0.0.1:8080:8080 speichr:local
+          curl --fail --silent --show-error --retry 30 --retry-delay 1 --retry-all-errors \
+            http://127.0.0.1:8080/health/ready
+          docker exec speichr speichr key public
+      - name: Log of the server
+        if: failure()
+        run: docker logs speichr
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: server-binaries
+          path: dist/server
+          if-no-files-found: error
+          retention-days: 7
+
+  # The one required check of a pull request, so jobs can change without a
+  # change of the repository's rules
+  passed:
+    name: CI passed
+    if: always()
+    needs: [format, lint, ui, test, nix, image]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "$RESULTS"
+          for result in $RESULTS; do
+            [ "$result" = success ] || exit 1
+          done

@@ -78,18 +78,17 @@
 
         version = (builtins.fromTOML (builtins.readFile ./Cargo.toml)).workspace.package.version;
 
-        # The UI is built with buildNpmPackage. After a change of
-        # ui/package-lock.json, update npmDepsHash:
-        #   nix run nixpkgs#prefetch-npm-deps -- ui/package-lock.json
+        # The UI is built with buildNpmPackage. The npm packages come from the
+        # URLs and hashes of ui/package-lock.json, so an update needs no change here.
         uiAssets = pkgs.buildNpmPackage {
           pname = "speichr-ui";
-          # Not the workspace version: it is part of the name of `npmDeps`, so
-          # every release would fetch the npm packages and build the UI again.
+          # Not the workspace version: every release would build the UI again
           version = "0.0.0";
           inherit nodejs;
           src = ./ui;
 
-          npmDepsHash = "sha256-vJBz08kZBt1JQbbhtx6IUTtRSdFX5TvP1MCPmKYRJ64=";
+          npmDeps = pkgs.importNpmLock { npmRoot = ./ui; };
+          npmConfigHook = pkgs.importNpmLock.npmConfigHook;
 
           installPhase = ''
             cp -r dist $out
@@ -243,11 +242,20 @@
             # crates and versions, so scanners report their vulnerable
             # dependencies
             pkgs.cargo-auditable
-            # `just coverage`; its own tests fail in the macOS build sandbox
-            (pkgs.cargo-llvm-cov.overrideAttrs { doCheck = false; })
+            # `just coverage`; its own tests fail in the macOS build sandbox.
+            # Unchanged on Linux, where the public cache has it.
+            (
+              if pkgs.stdenv.hostPlatform.isDarwin then
+                pkgs.cargo-llvm-cov.overrideAttrs { doCheck = false; }
+              else
+                pkgs.cargo-llvm-cov
+            )
             pkgs.ripgrep
             pkgs.jq
           ];
+          # Build liblzma from the crate's source. With the one of the system
+          # (Ubuntu), the binaries of this shell do not find it when they run.
+          LZMA_API_STATIC = "1";
         };
       in
       {
