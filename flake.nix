@@ -253,6 +253,9 @@
             pkgs.ripgrep
             pkgs.jq
           ];
+          # Build liblzma from the crate's source. With the one of the system
+          # (Ubuntu), the binaries of this shell do not find it when they run.
+          LZMA_API_STATIC = "1";
         };
       in
       {
