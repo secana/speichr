@@ -127,7 +127,7 @@ nixos-module-test:
 server-build: npm-build
     rm -rf dist/server
     scripts/linux-build.sh scripts/linux-binaries.sh speichr dist/server
-    scripts/ui-sbom.sh > dist/server/speichr-ui.cdx.json
+    node ui/scripts/sbom.mjs > dist/server/speichr-ui.cdx.json
     scripts/linux-build.sh scripts/sboms.sh dist/server {{version}}
     cp dist/server/linux_amd64/speichr dist/server/speichr-{{version}}-linux-amd64
     cp dist/server/linux_arm64/speichr dist/server/speichr-{{version}}-linux-arm64

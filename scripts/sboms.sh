@@ -5,9 +5,9 @@
 #   scripts/sboms.sh <directory> <version>
 #
 # syft reads the crates from the binary (`cargo auditable`) and the npm packages
-# of the embedded UI, which the binary does not name, from speichr-ui.cdx.json in
-# <directory>. An SBOM without the crates or without all of these packages is an
-# error.
+# in the embedded UI, which the binary does not name, from speichr-ui.cdx.json in
+# <directory> (ui/scripts/sbom.mjs). An SBOM without the crates or without all of
+# these packages is an error.
 set -euo pipefail
 
 [ $# -eq 2 ] || { echo "usage: $0 <directory> <version>" >&2; exit 2; }
