@@ -1,0 +1,16 @@
+# Build outputs
+target
+dist
+result
+ui/node_modules
+ui/dist
+crates/embedded-resources/static
+
+# Repository metadata and local tooling
+.git
+.claude
+.direnv
+**/.DS_Store
+
+# Local data
+data

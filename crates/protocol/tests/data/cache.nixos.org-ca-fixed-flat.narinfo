@@ -1,0 +1,10 @@
+StorePath: /nix/store/00m5gpwqvkalfgk2k6k2ijw41v8vbjm5-cargo-src-jobserver-0.1.35
+URL: nar/1y47azrdq86d4ahabpfflmfwvkv8h3gvppcczjra348qr2a9fyj6.nar.zst
+Compression: zstd
+FileHash: sha256:0s0nxr0vf3v9cnk71ql208j20fdr5lwzb171b817vp9hr1asw14d
+FileSize: 29017
+NarHash: sha256:1y47azrdq86d4ahabpfflmfwvkv8h3gvppcczjra348qr2a9fyj6
+NarSize: 29008
+Deriver: 1w33v04sjsxmhqspqvcf4ay5l4k6d2fq-cargo-src-jobserver-0.1.35.drv
+Sig: cache.nixos.org-1:35/8cQM5Slq+qDYLPaWuEOv/syKL6kjtzkTdNBTJn/hMdUFDTyf76LFBRpM0aTTSKEm9qzmyraX2C1daDvPgCw==
+CA: fixed:sha256:1crwgbb0wjph42ni4hqryjxlv4vlr0hyk81g76id9fpa56ysq00w

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+<style>.core{fill:#E6F4FF}.chevron{fill:none;stroke-width:8;stroke-linecap:round;stroke-linejoin:round}.a{stroke:#6CC7F0}.b{stroke:#7C8CFF}@media (prefers-color-scheme: light){.core{fill:#0E1A2B}.a{stroke:#1D82C4}.b{stroke:#4656D8}}</style>
+  <polygon class="core" points="73.0,60.0 66.5,71.3 53.5,71.3 47.0,60.0 53.5,48.7 66.5,48.7"/>
+  <polyline class="chevron a" points="46.6,16.0 60.0,36.0 73.4,16.0"/>
+  <polyline class="chevron b" points="91.4,26.4 80.8,48.0 104.8,49.7"/>
+  <polyline class="chevron a" points="104.8,70.3 80.8,72.0 91.4,93.6"/>
+  <polyline class="chevron b" points="73.4,104.0 60.0,84.0 46.6,104.0"/>
+  <polyline class="chevron a" points="28.6,93.6 39.2,72.0 15.2,70.3"/>
+  <polyline class="chevron b" points="15.2,49.7 39.2,48.0 28.6,26.4"/>
+</svg>

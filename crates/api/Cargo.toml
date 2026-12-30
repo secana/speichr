@@ -1,0 +1,20 @@
+[package]
+name = "speichr-api"
+authors.workspace = true
+edition.workspace = true
+license.workspace = true
+version.workspace = true
+description = "JSON types of the speichr upload API, shared by the server and the agent"
+repository.workspace = true
+
+[dependencies]
+speichr-protocol.workspace = true
+
+chrono = { workspace = true, features = ["serde"] }
+serde.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+
+[lints]
+workspace = true

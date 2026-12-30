@@ -1,0 +1,8 @@
+StorePath: /nix/store/83gwrlv9g94bz4zvklqfnzc3w726hajn-iana-etc-20251215
+URL: nar/0rlp5cdc50vn7zpczcgjzfpki193wwp58w9n2hz4gwbqnar79y1l.nar.zst
+Compression: zstd
+NarHash: sha256:0rlp5cdc50vn7zpczcgjzfpki193wwp58w9n2hz4gwbqnar79y1l
+NarSize: 571168
+References: 83gwrlv9g94bz4zvklqfnzc3w726hajn-iana-etc-20251215
+Deriver: icrxqhpj6p3pqswawvw8smnnfavv6cqj-iana-etc-20251215.drv
+Sig: cache.example.org-1:9FXwaxBXmHRzKLBMSqrxrWD0sX+dGdcWq1/B7INQ/cXYGVNXIyNnXEmHa0KxM9ZI4KRdzEELLetRtPSVOjTIBQ==

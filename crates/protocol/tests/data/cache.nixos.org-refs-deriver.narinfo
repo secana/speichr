@@ -1,0 +1,10 @@
+StorePath: /nix/store/04jsqp9qa8lnkyaa89d3bqbg3gzxhk0g-gh-2.106.0
+URL: nar/0m5d1z0wlccl8sblv9z7i8df3fqvp4hlfcf4s540c476ppf0qn55.nar.zst
+Compression: zstd
+FileHash: sha256:0mwgv3lfbbifnggr6629p7wl4ffy3z6216vwhd63j33b5k0xag62
+FileSize: 11716331
+NarHash: sha256:0m5d1z0wlccl8sblv9z7i8df3fqvp4hlfcf4s540c476ppf0qn55
+NarSize: 42728096
+References: 04jsqp9qa8lnkyaa89d3bqbg3gzxhk0g-gh-2.106.0 3fdqw3ffh1wj9z78956aq8dwp0c0qqmx-tzdata-2026f 83gwrlv9g94bz4zvklqfnzc3w726hajn-iana-etc-20251215 glmhn7dgp82whw0zb942w653g6di3p6j-bash-5.3p20 q3n0prxq8papiq4g1i6040i5rf99l0jh-mailcap-2.1.54
+Deriver: g3rzq43kik0v2ab0myjll0napnw4qhy5-gh-2.106.0.drv
+Sig: cache.nixos.org-1:CkvxoIs41QDSswFDAZLl1yNb5LOiY3xlt5rUZpTAT1PC9Camz5AfOMYJVr9Ym0J7J6G2r4YjLywYfoX6UYIqCw==

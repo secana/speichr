@@ -1,0 +1,24 @@
+# cargo nextest (`just test`): every test in its own process, in parallel. The
+# profile `ci` (NEXTEST_PROFILE=ci) shows every failing test, not only the
+# first.
+#
+# Tests that start a server or the binary on a free port hang when
+# they regress, so they are stopped after 2 periods of 30 seconds. Other tests
+# have no limit: pulling a container image on a fresh runner can take longer. The
+# overrides of the default profile also apply to the profile `ci`.
+
+[profile.default]
+
+# `nix store delete` looks for GC roots in every process of the machine first,
+# which can take a minute on a busy one. The first matching override wins.
+[[profile.default.overrides]]
+filter = "binary_id(speichr-agent::agent) & test(=daemon::a_root_that_left_the_store_does_not_hold_up_the_other_roots_of_the_attempt)"
+slow-timeout = { period = "60s", terminate-after = 4 }
+
+[[profile.default.overrides]]
+filter = "binary(signing_key) | binary(upstream_settings) | binary(pull_through) | binary_id(speichr::uploads) | binary_id(speichr::metrics) | binary_id(speichr::login) | binary_id(speichr::admin_tokens) | binary_id(speichr::user_commands) | binary_id(speichr::device_commands) | binary(auth_settings) | binary_id(speichr::authenticated_reads) | binary_id(speichr-agent::agent)"
+slow-timeout = { period = "30s", terminate-after = 2 }
+
+[profile.ci]
+fail-fast = false
+

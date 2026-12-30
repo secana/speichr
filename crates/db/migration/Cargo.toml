@@ -1,0 +1,14 @@
+[package]
+name = "speichr-migration"
+authors.workspace = true
+edition.workspace = true
+license.workspace = true
+version.workspace = true
+description = "Dated sea-orm migrations of the speichr database"
+repository.workspace = true
+
+[dependencies]
+sea-orm-migration.workspace = true
+
+[lints]
+workspace = true

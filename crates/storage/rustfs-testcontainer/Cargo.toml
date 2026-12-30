@@ -1,0 +1,14 @@
+[package]
+name = "speichr-rustfs-testcontainer"
+authors.workspace = true
+edition.workspace = true
+license.workspace = true
+version.workspace = true
+description = "A rustfs S3 server in a container for tests."
+repository.workspace = true
+
+[dependencies]
+testcontainers.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,10 @@
+StorePath: /nix/store/009viiygp6xw25y9idrf4xicd41zjpvw-copy-desktop-items.sh
+URL: nar/139izilfhbdmz2n9f0mlhzw6ayj6yp6f9lykwnsszwx4av0vs7cp.nar.xz
+Compression: xz
+FileHash: sha256:139izilfhbdmz2n9f0mlhzw6ayj6yp6f9lykwnsszwx4av0vs7cp
+FileSize: 684
+NarHash: sha256:0imw14lll9n8phm10r8zcvrra4gyfv4k979alai065di01h4mfa5
+NarSize: 1392
+References: 
+Sig: cache.nixos.org-1:g2Lbdl4ZJRBbQCkonUnYf0uEkGVl/KcnVQEwkGQ+XsKMVqS9Cd8SUi27BmRQejlPSltmcnWYfoHJlFqYiSQCBw==
+CA: fixed:r:sha256:0imw14lll9n8phm10r8zcvrra4gyfv4k979alai065di01h4mfa5

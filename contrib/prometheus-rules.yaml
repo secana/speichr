@@ -1,0 +1,75 @@
+# Alert rules for speichr. They expect the scrape job to be named `speichr`.
+# The staleness rules fit the defaults gc.interval_hours = 24 and
+# budget.check_interval_seconds = 60; adjust them if you change those.
+groups:
+  - name: speichr
+    rules:
+      - alert: SpeichrMetricsDown
+        expr: (max(up{job="speichr"}) or vector(0)) == 0
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Prometheus cannot scrape speichr"
+          description: "The metrics of speichr have not answered for 10 minutes, so the other speichr alerts are blind. Check that the server runs and the [metrics] settings."
+      - alert: SpeichrUpstreamErrors
+        expr: |
+          sum(rate(speichr_upstream_requests_total{job="speichr", result="error"}[10m]))
+            / sum(rate(speichr_upstream_requests_total{job="speichr"}[10m])) > 0.1
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "More than 10 % of speichr's requests to the upstream caches fail"
+          description: "Clients get 404 or 502 for paths that are not stored yet. The log of the server names the cause."
+      - alert: SpeichrUploadsFailing
+        expr: sum by (device) (increase(speichr_uploads_total{job="speichr", result="failed"}[30m])) > 0
+        for: 30m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Uploads of {{ $labels.device }} keep failing"
+          description: "Uploads fail on the server side or break off. Check the log of the server, /health/ready and `speichr-agent status` on the machine."
+      # Leave this rule out when gc.enabled = false
+      - alert: SpeichrGarbageCollectionStalled
+        expr: |
+          time() - max by (job, instance) (
+            {__name__=~"speichr_gc_last_success_timestamp_seconds|speichr_start_time_seconds", job="speichr"}
+          ) > 2 * 24 * 3600
+        for: 1h
+        labels:
+          severity: warning
+        annotations:
+          summary: "speichr's garbage collection has not succeeded for two days"
+          description: "Expired own builds are not removed. The log of the server names the error; `speichr gc --dry-run` shows what a collection would delete."
+      - alert: SpeichrBudgetCheckStalled
+        expr: |
+          time() - max by (job, instance) (
+            {__name__=~"speichr_budget_last_success_timestamp_seconds|speichr_start_time_seconds", job="speichr"}
+          ) > 5 * 60
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "speichr's check of the size limits has not succeeded for 15 minutes"
+          description: "Nothing is evicted, so the storage can fill up. The log of the server names the error."
+      # The check keeps a full cache at the limit; staying above it means that
+      # the eviction does not keep up
+      - alert: SpeichrStoreAboveBudget
+        expr: |
+          speichr_stored_bytes{job="speichr", origin="upstream"}
+            > ignoring(origin) speichr_budget_upstream_max_bytes{job="speichr"}
+        for: 30m
+        labels:
+          severity: warning
+        annotations:
+          summary: "speichr's upstream copies stay above their limit"
+          description: "The copies are above budget.upstream_max_bytes for 30 minutes: the eviction fails or does not keep up."
+      - alert: SpeichrOwnBuildsAboveBudget
+        expr: speichr_budget_own_over_target{job="speichr"} == 1
+        for: 1h
+        labels:
+          severity: warning
+        annotations:
+          summary: "speichr's own builds stay above their limit"
+          description: "Only builds pushed within gc.grace_hours are left, which are never deleted. Raise budget.own_max_bytes."

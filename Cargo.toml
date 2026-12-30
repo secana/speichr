@@ -1,0 +1,103 @@
+[workspace]
+default-members = ["crates/speichr"]
+members = [
+    "crates/*",
+    "crates/db/db-testcontainer",
+    "crates/db/entity",
+    "crates/db/migration",
+    "crates/db/test-db",
+    "crates/storage/rustfs-testcontainer",
+]
+resolver = "3"
+
+[workspace.package]
+authors = ["Stefan Hausotte"]
+edition = "2024"
+license = "MIT"
+version = "1.0.0"
+description = "A Nix binary cache: pull-through for cache.nixos.org and uploads of own builds."
+repository = "https://github.com/secana/speichr"
+
+[workspace.dependencies]
+# Internal dependencies
+speichr-api = { path = "./crates/api" }
+speichr-db = { path = "./crates/db" }
+speichr-db-testcontainer = { path = "./crates/db/db-testcontainer" }
+speichr-embedded-resources = { path = "./crates/embedded-resources" }
+speichr-entity = { path = "./crates/db/entity" }
+speichr-migration = { path = "./crates/db/migration" }
+speichr-protocol = { path = "./crates/protocol" }
+speichr-rustfs-testcontainer = { path = "./crates/storage/rustfs-testcontainer" }
+speichr-settings = { path = "./crates/settings" }
+speichr-storage = { path = "./crates/storage" }
+speichr-test-db = { path = "./crates/db/test-db" }
+
+# External dependencies from crates.io
+async-compression = { version = "0.4.54", default-features = false, features = ["tokio", "zstd", "xz", "bzip2", "brotli"] }
+async-trait = "0.1.92"
+axum = "0.8.9"
+base64 = "0.23.1"
+bytes = "1.12.2"
+chrono = "0.4.45"
+clap = { version = "4.6.10", features = ["derive"] }
+ed25519-dalek = "3.0.0"
+futures = "0.3.34"
+getrandom = "0.4.3"
+http-body-util = "0.1.5"
+include_dir = "0.7.4"
+listenfd = "1.0.2"
+mime_guess = "2.0.5"
+# OIDC login of the web UI; HTTP goes through the server's own reqwest, so no client of its own
+openidconnect = { version = "4.1.0", default-features = false }
+object_store = { version = "0.14.2", default-features = false, features = ["aws", "fs"] }
+prometheus-client = "0.26.0"
+provcfg = { version = "0.3.0", features = ["toml", "cli", "clap-derive"] }
+quote = "1.0.47"
+reqwest = { version = "0.13.5", default-features = false, features = ["rustls", "http2"] }
+sea-orm = { version = "2.0.4", default-features = false, features = ["macros", "with-chrono", "sqlx-postgres", "sqlx-sqlite", "runtime-tokio-rustls"] }
+sea-orm-migration = { version = "2.0.4", default-features = false, features = ["sqlx-postgres", "sqlx-sqlite", "runtime-tokio-rustls"] }
+rusqlite = { version = "0.43.0", features = ["bundled"] }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+sha2 = "0.11.2"
+syn = { version = "3.0.10", features = ["full"] }
+tempfile = "3.27.0"
+testcontainers = { version = "0.28.0", features = ["http_wait_plain"] }
+thiserror = "2.0.21"
+tokio = { version = "1.54.1", features = ["macros", "rt-multi-thread", "net", "signal", "sync", "time", "io-util"] }
+toml = "1.1.2"
+tower = { version = "0.5.3", features = ["util"] }
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = ["json", "fmt"] }
+url = "2.5.9"
+zeroize = "1.9.2"
+zstd = "0.14.5"
+
+# Debug info leaves object files next to each binary on macOS, which slow down
+# every test process. Panic messages keep their location without it. For a
+# debugger, build with CARGO_PROFILE_DEV_DEBUG=true.
+[profile.dev]
+debug = false
+
+[profile.release]
+lto = "thin"
+strip = true
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+unused_qualifications = "warn"
+unreachable_pub = "warn"
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+cast_lossless = "allow"
+missing_errors_doc = "allow"
+must_use_candidate = "allow"
+used_underscore_binding = "allow"
+assert_is_empty = "allow"
+cast_possible_truncation = "allow"
+cast_sign_loss = "allow"
+missing_panics_doc = "allow"
+cast_possible_wrap = "allow"
+if_not_else = "allow"
+too_many_lines = "allow"

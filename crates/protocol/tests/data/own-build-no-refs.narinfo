@@ -1,0 +1,8 @@
+StorePath: /nix/store/3fdqw3ffh1wj9z78956aq8dwp0c0qqmx-tzdata-2026f
+URL: nar/02wfx96izxx3gs6l53365r5clvf2gbr20vdffdqh5mvzalwlf4gl.nar.zst
+Compression: zstd
+NarHash: sha256:02wfx96izxx3gs6l53365r5clvf2gbr20vdffdqh5mvzalwlf4gl
+NarSize: 2129904
+References: 
+Deriver: rny620m0ni8a01badwz9bzi2l7wk6ibp-tzdata-2026f.drv
+Sig: cache.example.org-1:pM99DWp0aZ3I8jo5OduxJvuoaeLS0vfEmIVKumeai+RGpoO4TDxdKc/B3vo+BiseLIb5d+GWMQoxUsDdLFVyCA==
