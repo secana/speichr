@@ -1,0 +1,62 @@
+# Keeps a pull request open with the next version and its changelog, from the
+# commits since the last tag. Nothing is released until a maintainer merges it:
+# then the version in Cargo.toml has no tag yet, so the tag `v<version>` and a
+# draft release are created. The tag starts release.yaml, which adds the files
+# and publishes the release. A run that failed is made up for by the next one.
+#
+# The token is one of its own: tags and pull requests by GITHUB_TOKEN start no
+# workflow. The merges of Dependabot start none either: the next push to main
+# picks them up, or a run by hand.
+#
+# The action always runs the latest k-releaser, its commit does not pin that.
+name: k-releaser
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: k-releaser
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Release the merged version
+    if: github.repository == 'secana/speichr' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # All commits and tags, for the changelog
+          fetch-depth: 0
+          persist-credentials: false
+      - &rust
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          toolchain: stable
+      - uses: secana/k-releaser@4d97b4a6aa16c1bdfc15d9d4ce9c1f4addbf0133 # v1.1.6
+        with:
+          command: release
+        env:
+          GITHUB_TOKEN: ${{ secrets.K_RELEASER_TOKEN }}
+
+  pull-request:
+    name: Pull request for the next version
+    needs: release
+    if: github.repository == 'secana/speichr' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - *checkout
+      - *rust
+      - uses: secana/k-releaser@4d97b4a6aa16c1bdfc15d9d4ce9c1f4addbf0133 # v1.1.6
+        with:
+          command: release-pr
+        env:
+          GITHUB_TOKEN: ${{ secrets.K_RELEASER_TOKEN }}

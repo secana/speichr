@@ -83,6 +83,10 @@ debug = false
 lto = "thin"
 strip = true
 
+[workspace.metadata.k-releaser.workspace]
+# release.yaml adds the binaries and publishes it
+git_release_draft = true
+
 [workspace.lints.rust]
 unsafe_code = "forbid"
 unused_qualifications = "warn"
