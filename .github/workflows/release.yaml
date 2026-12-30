@@ -1,7 +1,8 @@
 # Publishes a tag `v<version>` that equals the version in Cargo.toml: the
 # image ghcr.io/<owner>/speichr:<version> for amd64 and arm64, and a GitHub
 # release with the static binaries. There is no moving tag such as `latest`,
-# and a published version is never replaced.
+# and a published version is never replaced. k-releaser.yaml sets the tag and
+# drafts the release with the changelog.
 name: Release
 
 on:
@@ -64,7 +65,7 @@ jobs:
           password: ${{ github.token }}
       # A version is published once its release is. This comes before the
       # attestations: binaries that are not released must not be signed.
-      - name: The version is not published yet
+      - name: Draft release, unless the version is published
         run: |
           releases="$(gh release list --repo "$GITHUB_REPOSITORY" --limit 1000 \
             --json tagName,isDraft --jq '.[] | "\(.isDraft) \(.tagName)"')"
@@ -72,9 +73,9 @@ jobs:
             echo "$GITHUB_REF_NAME is published already" >&2
             exit 1
           fi
-          # A run that failed can be repeated: it leaves a draft at most
-          if grep -qxF "true $GITHUB_REF_NAME" <<< "$releases"; then
-            gh release delete "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --yes
+          # The draft of k-releaser, a tag set by hand has none
+          if ! grep -qxF "true $GITHUB_REF_NAME" <<< "$releases"; then
+            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft --verify-tag --generate-notes
           fi
       - name: Names of the files
         run: |
@@ -100,13 +101,13 @@ jobs:
         with:
           subject-path: dist/server/${{ env.ARM64 }}
           sbom-path: dist/server/${{ env.ARM64 }}.cdx.json
-      - name: Draft release with the binaries
+      # A run that failed can be repeated, it replaces the files of the draft
+      - name: Add the binaries to the draft
         run: |
           cd dist/server
           files=("$AMD64" "$AMD64.cdx.json" "$ARM64" "$ARM64.cdx.json")
           sha256sum "${files[@]}" > SHA256SUMS
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft --verify-tag --generate-notes \
-            "${files[@]}" SHA256SUMS
+          gh release upload "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --clobber "${files[@]}" SHA256SUMS
       # Without `--sbom`: BuildKit would also list the crates that are not built.
       # The SBOM of the image is attested below.
       - name: Image

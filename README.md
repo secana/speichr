@@ -305,7 +305,9 @@ just lint
 just image    # container image speichr:local
 ```
 
-A tag `v<version>` that equals the version in `Cargo.toml` publishes the image and the binaries.
+[k-releaser](https://github.com/secana/k-releaser) keeps a pull request open with the next version and its
+changelog. Merging it sets the tag `v<version>` and drafts the release; the workflow of the tag adds the
+image and the binaries and publishes the draft.
 
 To use the UI without a login:
 `SPEICHR_LOCAL__ADDRESS=127.0.0.1 SPEICHR_AUTH__DEV_USER=dev just run`.
