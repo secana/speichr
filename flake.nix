@@ -301,8 +301,11 @@
           linux = pkgs.mkShell (
             {
               inputsFrom = [ default ];
-              # `file` checks the binaries
-              packages = [ pkgs.file ];
+              # `file` checks the binaries, `syft` writes their SBOMs
+              packages = [
+                pkgs.file
+                pkgs.syft
+              ];
             }
             // lib.concatMapAttrs linuxEnv linuxTargets
           );

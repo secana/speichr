@@ -280,6 +280,21 @@ response types of all routes are in [`crates/api`](crates/api).
 - **S3:** add a lifecycle rule that removes incomplete multipart uploads.
 - **Health:** `/health/live` and `/health/ready`.
 
+## Verify a release
+
+The image and the binaries of every release after 1.0.0 have signed build attestations. Each binary has
+an SBOM (CycloneDX) beside it in the release, with the npm packages of the UI and the crates that
+`cargo auditable` records, among them some that are not compiled in. Check with the
+[GitHub CLI](https://cli.github.com) that they were built by this repository:
+
+```sh
+gh attestation verify oci://ghcr.io/secana/speichr:<version> --repo secana/speichr
+gh attestation verify speichr-<version>-linux-amd64 --repo secana/speichr
+```
+
+`--predicate-type https://cyclonedx.org/bom --format json --jq '.[0].verificationResult.statement.predicate'`
+prints the signed SBOM.
+
 ## Development
 
 ```sh

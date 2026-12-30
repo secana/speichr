@@ -119,13 +119,15 @@ nixos-module-test:
 # --- build: release artifacts into dist/ -------------------------------------
 
 # Build the server binary for Linux (amd64, arm64), static with musl, into
-# dist/server/speichr-<version>-linux-<arch>. The UI is built here first: the
-# binary embeds it. Cargo runs in the flake's `linux` shell, on a Mac in a
-# container (scripts/linux-build.sh).
+# dist/server/speichr-<version>-linux-<arch>, each with its SBOM (.cdx.json).
+# The UI is built here first: the binary embeds it. Cargo runs in the flake's
+# `linux` shell, on a Mac in a container (scripts/linux-build.sh).
 [group("build (release artifacts)")]
 [doc("Build the static server binaries for Linux amd64 and arm64 into dist/server/")]
 server-build: npm-build
     rm -rf dist/server
     scripts/linux-build.sh scripts/linux-binaries.sh speichr dist/server
+    scripts/ui-sbom.sh > dist/server/speichr-ui.cdx.json
+    scripts/linux-build.sh scripts/sboms.sh dist/server {{version}}
     cp dist/server/linux_amd64/speichr dist/server/speichr-{{version}}-linux-amd64
     cp dist/server/linux_arm64/speichr dist/server/speichr-{{version}}-linux-arm64
