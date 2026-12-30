@@ -36,7 +36,8 @@ docker run -d --name speichr -p 8080:8080 -v speichr:/data ghcr.io/secana/speich
 docker exec speichr speichr key public   # speichr-1:...
 ```
 
-Or without Docker: `nix run github:secana/speichr`, which keeps its data in `./data`.
+Or without Docker: `nix run github:secana/speichr`, which keeps its data in `./data`, or a static Linux
+binary from the [releases](https://github.com/secana/speichr/releases).
 
 Add the server to `nix.conf`, before `cache.nixos.org`, because Nix asks caches of equal priority in
 this order:
@@ -289,6 +290,8 @@ just test     # needs Docker for PostgreSQL and S3
 just lint
 just image    # container image speichr:local
 ```
+
+A tag `v<version>` that equals the version in `Cargo.toml` publishes the image and the binaries.
 
 To use the UI without a login:
 `SPEICHR_LOCAL__ADDRESS=127.0.0.1 SPEICHR_AUTH__DEV_USER=dev just run`.

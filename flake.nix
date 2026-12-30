@@ -243,8 +243,14 @@
             # crates and versions, so scanners report their vulnerable
             # dependencies
             pkgs.cargo-auditable
-            # `just coverage`; its own tests fail in the macOS build sandbox
-            (pkgs.cargo-llvm-cov.overrideAttrs { doCheck = false; })
+            # `just coverage`; its own tests fail in the macOS build sandbox.
+            # Unchanged on Linux, where the public cache has it.
+            (
+              if pkgs.stdenv.hostPlatform.isDarwin then
+                pkgs.cargo-llvm-cov.overrideAttrs { doCheck = false; }
+              else
+                pkgs.cargo-llvm-cov
+            )
             pkgs.ripgrep
             pkgs.jq
           ];
